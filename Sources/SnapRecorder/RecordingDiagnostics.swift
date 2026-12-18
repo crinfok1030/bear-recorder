@@ -223,7 +223,10 @@ enum RecordingDiagnostics {
                 context: context
             )
             let voice = try makeAudioSampleBuffer(chunk: frame, frequency: 880)
-            guard writer.appendMicrophone(voice) else {
+            guard let aligned = SonomaMicrophone.align(voice, from: CMClockGetHostTimeClock()),
+                  aligned.presentationTimeStamp == voice.presentationTimeStamp,
+                  aligned.numSamples == voice.numSamples,
+                  writer.appendMicrophone(aligned) else {
                 throw CaptureError.couldNotFinishWriter("仅人声自检无法写入麦克风样本。")
             }
             try await Task.sleep(for: .milliseconds(20))

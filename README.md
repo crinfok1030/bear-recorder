@@ -9,13 +9,13 @@
 想录个屏，功能复杂难懂，还要收费？<br>
 Snap Recorder 是一款开源的 macOS 录屏工具：打开就会用，录完就能发，一分钱不花。
 
-[![最新版本](https://img.shields.io/github/v/release/shuyan-5200/snap-recorder?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=232322)](https://github.com/shuyan-5200/snap-recorder/releases/latest)
+[![最新版本](https://img.shields.io/github/v/release/crinfok1030/bear-recorder?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=232322)](https://github.com/crinfok1030/bear-recorder/releases/latest)
 [![价格](https://img.shields.io/badge/%E4%BB%B7%E6%A0%BC-%E6%B0%B8%E4%B9%85%E5%85%8D%E8%B4%B9-ee5a24)](#为什么选-snap-recorder)
 [![系统](https://img.shields.io/badge/macOS-14%2B-232322?logo=apple&logoColor=white)](#三步开始)
 [![芯片](https://img.shields.io/badge/Apple%20Silicon%20%2F%20Intel-%E9%80%9A%E7%94%A8-434240)](#三步开始)
 [![许可](https://img.shields.io/github/license/shuyan-5200/snap-recorder?label=%E8%AE%B8%E5%8F%AF&color=434240)](LICENSE)
 
-<a href="https://github.com/shuyan-5200/snap-recorder/releases/download/v2.0.1/Snap-Recorder-v2.0.1-macOS-universal.zip"><img src="https://shuyan-5200.github.io/snap-recorder/images/readme/button-download.png" width="300" alt="免费下载 Mac 版（v2.0.1，约 2.5 MB）"></a>
+<a href="https://github.com/crinfok1030/bear-recorder/releases/latest/download/Bear-Recorder.dmg"><img src="https://shuyan-5200.github.io/snap-recorder/images/readme/button-download.png" width="300" alt="免费下载 Mac 版"></a>
 &nbsp;
 <a href="https://shuyan-5200.github.io/snap-recorder/"><img src="https://shuyan-5200.github.io/snap-recorder/images/readme/button-site.png" width="300" alt="打开产品主页"></a>
 
@@ -115,14 +115,14 @@ Snap Recorder 是一款开源的 macOS 录屏工具：打开就会用，录完�
 
 ## 三步开始
 
-1. **下载**：[点这里下载 ZIP](https://github.com/shuyan-5200/snap-recorder/releases/download/v2.0.1/Snap-Recorder-v2.0.1-macOS-universal.zip)（约 2.5 MB），解压后把 Snap Recorder 拖进「应用程序」。
+1. **下载**：[点这里下载 DMG](https://github.com/crinfok1030/bear-recorder/releases/latest/download/Bear-Recorder.dmg)，打开后把 Bear Recorder 拖进「应用程序」。
 2. **授权**：第一次录制时，按提示允许「屏幕录制」。麦克风和摄像头只在你打开对应开关时才会请求。
 3. **开录**：选好来源，按 ⌘R；录完命名、选好导出方式，点保存，文件就在「下载」里。
 
 > [!NOTE]
 > 应用还没有经过 Apple 公证。如果第一次打开被拦截，前往「系统设置 → 隐私与安全性」，在页面下方点「仍要打开」即可，之后不会再提示。
 
-运行环境：macOS 14 或更新版本，Apple Silicon 与 Intel 通用；录制人声需要 macOS 15 或更新版本。
+运行环境：macOS 14 或更新版本，Apple Silicon 与 Intel 通用；macOS 14 也支持麦克风录制。
 
 <br>
 
@@ -168,7 +168,7 @@ Snap Recorder 是一款开源的 macOS 录屏工具：打开就会用，录完�
 如果它帮你省下一笔订阅费，或者少折腾了一回，<br>
 **点一下页面右上角的 ⭐ Star**，让更多人用上它。
 
-<a href="https://github.com/shuyan-5200/snap-recorder/releases/download/v2.0.1/Snap-Recorder-v2.0.1-macOS-universal.zip"><img src="https://shuyan-5200.github.io/snap-recorder/images/readme/button-download.png" width="300" alt="免费下载 Mac 版（v2.0.1，约 2.5 MB）"></a>
+<a href="https://github.com/crinfok1030/bear-recorder/releases/latest/download/Bear-Recorder.dmg"><img src="https://shuyan-5200.github.io/snap-recorder/images/readme/button-download.png" width="300" alt="免费下载 Mac 版"></a>
 &nbsp;
 <a href="https://shuyan-5200.github.io/snap-recorder/"><img src="https://shuyan-5200.github.io/snap-recorder/images/readme/button-site.png" width="300" alt="打开产品主页"></a>
 
@@ -201,6 +201,6 @@ swift build -c release
 
 遇到问题或有想法，欢迎[提交 Issue](https://github.com/shuyan-5200/snap-recorder/issues)。提交代码前请先看[贡献指南](CONTRIBUTING.md)；安全问题请按[安全说明](SECURITY.md)私下报告。
 
-[产品主页](https://shuyan-5200.github.io/snap-recorder/) · [版本下载](https://github.com/shuyan-5200/snap-recorder/releases) · [隐私说明](PRIVACY.md) · [安全说明](SECURITY.md) · [贡献指南](CONTRIBUTING.md)
+[产品主页](https://shuyan-5200.github.io/snap-recorder/) · [版本下载](https://github.com/crinfok1030/bear-recorder/releases) · [隐私说明](PRIVACY.md) · [安全说明](SECURITY.md) · [贡献指南](CONTRIBUTING.md)
 
 MIT 许可，见 [LICENSE](LICENSE)。

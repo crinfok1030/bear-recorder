@@ -14,6 +14,7 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
         qos: .userInteractive
     )
     private var stream: SCStream?
+    private var sonomaMicrophone: SonomaMicrophone?
     private var writer: RecordingWriter?
     // Camera recordings need an independent cadence: an idle SCStream frame
     // contains no new pixels, while the camera must continue to move.
@@ -173,9 +174,6 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
         }
 
         if request.capturesMicrophone {
-            guard #available(macOS 15.0, *) else {
-                throw CaptureError.microphoneRequiresNewerSystem
-            }
             guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
                 throw CaptureError.microphonePermissionRequired
             }
@@ -342,6 +340,18 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
             setAcceptingSamples(true)
             prepareFirstFrameWait(requiresMicrophone: request.capturesMicrophone)
 
+            if #unavailable(macOS 15.0) {
+                if request.capturesMicrophone {
+                    let microphone = SonomaMicrophone()
+                    try microphone.start(queue: sampleQueue) { [weak self] sample in
+                        guard let self, self.shouldAcceptSamples() else { return }
+                        if self.writer?.appendMicrophone(sample) == true {
+                            self.signalFirstMicrophoneSample()
+                        }
+                    }
+                    sonomaMicrophone = microphone
+                }
+            }
             try await stream.startCapture()
             if request.cameraOverlay != nil {
                 await startCameraVideoClock()
@@ -350,6 +360,8 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
         } catch {
             isStopping = true
             setAcceptingSamples(false)
+            sonomaMicrophone?.stop()
+            sonomaMicrophone = nil
             if let createdStream {
                 try? await createdStream.stopCapture()
             }
@@ -391,6 +403,8 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
     func stop() async throws -> CaptureStopOutcome {
         isStopping = true
         setAcceptingSamples(false)
+        sonomaMicrophone?.stop()
+        sonomaMicrophone = nil
         if let stream {
             try? await stream.stopCapture()
         }
@@ -648,6 +662,8 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
         temporaryMicrophoneURL = nil
         isStopping = false
         setAcceptingSamples(false)
+        sonomaMicrophone?.stop()
+        sonomaMicrophone = nil
         clearFirstFrameWait()
     }
 

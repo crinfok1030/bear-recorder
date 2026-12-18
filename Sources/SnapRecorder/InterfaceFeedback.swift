@@ -29,10 +29,9 @@ enum ChannelDescriptions {
     static let microphoneOn = "录制你的声音\n合并或分轨导出"
     static let microphonePreparing = "正在申请权限\n请确认系统提示"
     static let microphoneError = "麦克风暂不可用\n请检查系统设置"
-    static let microphoneUnavailable = "当前系统不支持\n请升级系统版本"
     static let all = [systemAudio, mouseOn, mouseOff, cameraOff, cameraOn,
                       cameraPreparing, cameraError, microphoneOff, microphoneOn,
-                      microphonePreparing, microphoneError, microphoneUnavailable]
+                      microphonePreparing, microphoneError]
 }
 
 /// Short, locally synthesized electronic ticks. No capture session, permission,

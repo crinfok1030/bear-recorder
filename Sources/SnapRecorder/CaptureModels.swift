@@ -283,7 +283,6 @@ enum CaptureError: LocalizedError {
     case noCaptureRegion
     case captureRegionUnavailable
     case noVideoFrames
-    case microphoneRequiresNewerSystem
     case microphonePermissionRequired
     case microphoneUnavailable
     case noMicrophoneSamples
@@ -311,8 +310,6 @@ enum CaptureError: LocalizedError {
             "局部录制范围已不可用，请重新选择。"
         case .noVideoFrames:
             "没有收到可录制画面。录制窗口时请确认它没有最小化，然后重试。"
-        case .microphoneRequiresNewerSystem:
-            "人声录制需要 macOS 15 或更高版本。"
         case .microphonePermissionRequired:
             "需要先允许麦克风权限，才能录制人声。"
         case .microphoneUnavailable:

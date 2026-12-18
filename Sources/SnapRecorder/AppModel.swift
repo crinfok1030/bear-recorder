@@ -123,8 +123,7 @@ final class AppModel: ObservableObject {
               phase == .idle || phase == .failed else { return false }
         if capturesCamera, !cameraReady { return false }
         if capturesMicrophone {
-            guard microphoneFeatureAvailable,
-                  AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
+            guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
                 return false
             }
         }
@@ -139,11 +138,6 @@ final class AppModel: ObservableObject {
 
     var elapsedText: String {
         TimeFormatting.recordingDuration(elapsedTime)
-    }
-
-    var microphoneFeatureAvailable: Bool {
-        if #available(macOS 15.0, *) { return true }
-        return false
     }
 
     var lastOutputURLs: [URL] {
@@ -309,14 +303,12 @@ final class AppModel: ObservableObject {
             selectedWindowDidChange(bringsTargetForward: true)
         }
 
-        if microphoneFeatureAvailable {
-            let status = AVCaptureDevice.authorizationStatus(for: .audio)
-            if capturesMicrophone, status != .authorized {
-                capturesMicrophone = false
-                microphoneMessage = "麦克风权限未开启"
-            } else if status == .authorized {
-                microphoneMessage = nil
-            }
+        let status = AVCaptureDevice.authorizationStatus(for: .audio)
+        if capturesMicrophone, status != .authorized {
+            capturesMicrophone = false
+            microphoneMessage = "麦克风权限未开启"
+        } else if status == .authorized {
+            microphoneMessage = nil
         }
     }
 
@@ -333,12 +325,6 @@ final class AppModel: ObservableObject {
             microphoneMessage = nil
             return
         }
-        guard microphoneFeatureAvailable else {
-            capturesMicrophone = false
-            microphoneMessage = "人声录制需要 macOS 15 或更高版本"
-            return
-        }
-
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
         case .authorized:
             capturesMicrophone = true

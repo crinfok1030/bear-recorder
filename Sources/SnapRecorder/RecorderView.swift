@@ -688,7 +688,7 @@ struct RecorderView: View {
     // Compact equal-height channels; permission recovery grows the whole row.
     private var channelHeight: CGFloat {
         model.cameraMessage != nil
-            || (model.microphoneMessage != nil && model.microphoneFeatureAvailable) ? 128 : 100
+            || (model.microphoneMessage != nil) ? 128 : 100
     }
 
     private var channels: some View {
@@ -709,7 +709,7 @@ struct RecorderView: View {
                 isOn: model.capturesMicrophone,
                 isBusy: model.isRequestingMicrophonePermission,
                 isWarning: model.microphoneMessage != nil,
-                showsAccessory: model.microphoneMessage != nil && model.microphoneFeatureAvailable
+                showsAccessory: model.microphoneMessage != nil
             ) {
                 if model.isRequestingMicrophonePermission {
                     ProgressView().controlSize(.small)
@@ -721,10 +721,9 @@ struct RecorderView: View {
                             set: { model.setMicrophoneCaptureEnabled($0) }
                         )
                     )
-                    .disabled(!model.microphoneFeatureAvailable)
                 }
             } accessory: {
-                if model.microphoneMessage != nil, model.microphoneFeatureAvailable {
+                if model.microphoneMessage != nil {
                     Button("打开设置") {
                         model.openMicrophoneSettings()
                     }
@@ -849,7 +848,6 @@ struct RecorderView: View {
 
     private var microphoneSubtitle: String {
         if model.microphoneMessage != nil { return ChannelDescriptions.microphoneError }
-        if !model.microphoneFeatureAvailable { return ChannelDescriptions.microphoneUnavailable }
         if model.isRequestingMicrophonePermission { return ChannelDescriptions.microphonePreparing }
         return model.capturesMicrophone ? ChannelDescriptions.microphoneOn : ChannelDescriptions.microphoneOff
     }
