@@ -199,7 +199,7 @@ struct RecorderView: View {
                         }
                         .buttonStyle(LinkTextButtonStyle())
 
-                        Text("在系统设置中开启后，请完全退出并重新打开当前这份 Snap Recorder；不需要反复点击授权。")
+                        Text("在系统设置中开启后，请完全退出并重新打开当前这份 Bear Recorder；不需要反复点击授权。")
                             .font(Instrument.text(11))
                             .foregroundStyle(Instrument.engrave)
                             .multilineTextAlignment(.center)

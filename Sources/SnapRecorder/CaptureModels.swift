@@ -412,7 +412,7 @@ enum RecordingQuality {
             AVVideoMaxKeyFrameIntervalDurationKey: 2,
             AVVideoExpectedSourceFrameRateKey: frameRate,
             AVVideoAllowFrameReorderingKey: reordersFrames,
-            AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
+            AVVideoProfileLevelKey: AVVideoProfileLevelH264MainAutoLevel,
             AVVideoH264EntropyModeKey: AVVideoH264EntropyModeCABAC
         ]
         if prioritizesQuality {

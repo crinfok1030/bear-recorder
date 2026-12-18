@@ -85,3 +85,4 @@ xcuserdata/
 *.dSYM/
 .env
 .env.*
+!/app/Recorder.entitlements

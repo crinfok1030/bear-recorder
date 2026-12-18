@@ -247,7 +247,7 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        window.title = "Snap Recorder"
+        window.title = "Bear Recorder"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         // SwiftUI controls can leave mouse-down handling to a drag gesture.
@@ -378,7 +378,7 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
 
         // Automatic selection and passive refreshes must never change the
         // active application. Otherwise becoming active triggers another
-        // refresh, which makes the target and Snap Recorder repeatedly steal
+        // refresh, which makes the target and Bear Recorder repeatedly steal
         // focus from one another. Only an explicit menu selection may raise it.
         guard bringsTargetForward else { return canRaiseExactly }
 
@@ -418,7 +418,7 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Picks the topmost recordable window underneath Snap Recorder without
+    /// Picks the topmost recordable window underneath Bear Recorder without
     /// requiring Accessibility permission or activating another application.
     func frontmostCaptureWindowID(in windows: [CaptureWindowInfo]) -> CGWindowID? {
         let candidateIDs = Set(windows.map(\.id))
@@ -707,12 +707,12 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = NSImage(
             systemSymbolName: "record.circle",
-            accessibilityDescription: "Snap Recorder 录屏"
+            accessibilityDescription: "Bear Recorder 录屏"
         )
 
         let menu = NSMenu()
         let openItem = NSMenuItem(
-            title: "打开 Snap Recorder",
+            title: "打开 Bear Recorder",
             action: #selector(openSnapRecorder),
             keyEquivalent: ""
         )
@@ -720,7 +720,7 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
         menu.addItem(openItem)
         menu.addItem(.separator())
         let quitItem = NSMenuItem(
-            title: "退出 Snap Recorder",
+            title: "退出 Bear Recorder",
             action: #selector(quitSnapRecorder),
             keyEquivalent: "q"
         )

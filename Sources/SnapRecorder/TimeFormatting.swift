@@ -17,14 +17,14 @@ enum TimeFormatting {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "zh_CN")
         formatter.dateFormat = "yyyy-MM-dd HH.mm.ss"
-        return "Snap 录屏 \(formatter.string(from: date)).mp4"
+        return "Bear Recorder 录屏 \(formatter.string(from: date)).mp4"
     }
 
     static func separateVideoOutputURL(matching recordingURL: URL) -> URL {
         siblingOutputURL(
             matching: recordingURL,
-            replacingPrefixes: ["Snap 录屏 "],
-            with: "Snap 视频 ",
+            replacingPrefixes: ["Bear Recorder 录屏 "],
+            with: "Bear Recorder 视频 ",
             pathExtension: "mp4",
             fallbackSuffix: "视频"
         )
@@ -33,16 +33,16 @@ enum TimeFormatting {
     static func voiceOutputURL(matching videoURL: URL) -> URL {
         siblingOutputURL(
             matching: videoURL,
-            replacingPrefixes: ["Snap 视频 ", "Snap 录屏 "],
-            with: "Snap 人声 ",
+            replacingPrefixes: ["Bear Recorder 视频 ", "Bear Recorder 录屏 "],
+            with: "Bear Recorder 人声 ",
             pathExtension: "m4a",
             fallbackSuffix: "人声"
         )
     }
 
     static func audioOutputURL(matching videoURL: URL, title: String) -> URL {
-        siblingOutputURL(matching: videoURL, replacingPrefixes: ["Snap 录屏 ", "Snap 视频 "],
-                         with: "Snap \(title) ", pathExtension: "m4a", fallbackSuffix: title)
+        siblingOutputURL(matching: videoURL, replacingPrefixes: ["Bear Recorder 录屏 ", "Bear Recorder 视频 "],
+                         with: "Bear Recorder \(title) ", pathExtension: "m4a", fallbackSuffix: title)
     }
 
     private static func siblingOutputURL(

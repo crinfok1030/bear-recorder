@@ -10,7 +10,7 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
     var unexpectedStopHandler: ((Error) -> Void)?
 
     private let sampleQueue = DispatchQueue(
-        label: "io.github.shuyan-5200.SnapRecorder.capture-samples",
+        label: "io.github.crinfok1030.BearRecorder.capture-samples",
         qos: .userInteractive
     )
     private var stream: SCStream?
@@ -101,7 +101,7 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
         guard let windowID, let window = content.windows.first(where: {
             $0.windowID == windowID && $0.owningApplication?.processID == ProcessInfo.processInfo.processIdentifier
         }) else {
-            throw CaptureError.couldNotStartWriter("无法准备主面板，请重新打开 Snap Recorder 后再试。")
+            throw CaptureError.couldNotStartWriter("无法准备主面板，请重新打开 Bear Recorder 后再试。")
         }
         return window
     }
@@ -277,7 +277,7 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
         configuration.scalesToFit = true
         configuration.preservesAspectRatio = true
         // The system arrow is always hidden. When enabled, RecordingWriter
-        // draws Snap Recorder's own circular pointer and click ripple.
+        // draws Bear Recorder's own circular pointer and click ripple.
         configuration.showsCursor = false
         configuration.capturesAudio = request.capturesSystemAudio
         configuration.sampleRate = 48_000

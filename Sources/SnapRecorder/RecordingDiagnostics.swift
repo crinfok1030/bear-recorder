@@ -115,7 +115,7 @@ enum RecordingDiagnostics {
         let exportReport = try await ExportDiagnostics.run()
         let voiceReport = try await validateVoiceExport()
         let voiceOnlyReport = try await validateVoiceOnlyExport()
-        return "Snap Recorder self-test passed: \(String(format: "%.2f", duration))s, \(Int(naturalSize.width))x\(Int(naturalSize.height)), \(fileSize) bytes; \(qualityReport); \(exportReport); \(voiceReport); \(voiceOnlyReport); \(cameraReport); \(portraitReport)"
+        return "Bear Recorder self-test passed: \(String(format: "%.2f", duration))s, \(Int(naturalSize.width))x\(Int(naturalSize.height)), \(fileSize) bytes; \(qualityReport); \(exportReport); \(voiceReport); \(voiceOnlyReport); \(cameraReport); \(portraitReport)"
     }
 
     private static func validateQualityChoiceExport(
@@ -392,7 +392,7 @@ enum RecordingDiagnostics {
             qualityPreset: .maximum,
             selection: RecordingExportSelection(tracks: all, arrangement: .separate)
         )
-        let prefixes = ["Snap 视频 ", "Snap 电脑声音 ", "Snap 人声 "]
+        let prefixes = ["Bear Recorder 视频 ", "Bear Recorder 电脑声音 ", "Bear Recorder 人声 "]
         guard result.urls.count == 3,
               zip(result.urls, prefixes).allSatisfy({ $0.lastPathComponent.hasPrefix($1) && $0.lastPathComponent.contains(" (2)") }),
               try await AVURLAsset(url: result.urls[0]).loadTracks(withMediaType: .audio).isEmpty,

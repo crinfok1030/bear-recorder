@@ -78,7 +78,7 @@ enum DisplayPresentationDiagnostics {
         model.mode = .region // Exercise the highest main-window level without capture.
         coordinator.attach(model: model)
         coordinator.showMainWindow()
-        guard let main = NSApp.windows.first(where: { $0.title == "Snap Recorder" }) else {
+        guard let main = NSApp.windows.first(where: { $0.title == "Bear Recorder" }) else {
             throw CaptureError.couldNotFinishWriter("屏幕定位测试没有主面板。")
         }
         defer { main.orderOut(nil) }

@@ -54,7 +54,7 @@ final class CameraPreviewController {
 /// Image conversion stays off the UI thread, with at most one frame in flight.
 /// Downscaling here affects only the monitor, never the recorded camera image.
 private final class CameraPreviewRenderer: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "io.github.shuyan-5200.SnapRecorder.camera-preview", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "io.github.crinfok1030.BearRecorder.camera-preview", qos: .userInitiated)
     private let context = CIContext(options: [.cacheIntermediates: false])
     private let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
 

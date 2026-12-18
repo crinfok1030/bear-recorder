@@ -137,7 +137,7 @@ enum ExportDiagnostics {
     }
 
     private static func validateRecordingNames() throws {
-        let fallback = "Snap 录屏 2026-10-09 14.00.00"
+        let fallback = "Bear Recorder 录屏 2026-10-09 14.00.00"
         guard ExportPlanning.recordingName(windowTitle: nil, fallback: fallback) == fallback,
               ExportPlanning.recordingName(windowTitle: "   ", fallback: fallback) == fallback,
               ExportPlanning.recordingName(windowTitle: "...", fallback: fallback) == fallback,

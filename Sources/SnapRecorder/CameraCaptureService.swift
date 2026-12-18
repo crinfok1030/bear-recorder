@@ -75,7 +75,7 @@ enum CameraCaptureError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .permissionRequired:
-            return "请先在系统设置中允许 Snap Recorder 使用摄像头。"
+            return "请先在系统设置中允许 Bear Recorder 使用摄像头。"
         case .unavailable:
             return "没有找到可用的摄像头，请连接摄像头后重试。"
         case .cannotConfigure:
@@ -118,7 +118,7 @@ final class CameraCaptureService: NSObject, @unchecked Sendable, AVCaptureVideoD
     // Session configuration, start/stop, notifications and delegate delivery all
     // use this queue. No synchronous camera operation blocks the main thread.
     private let queue = DispatchQueue(
-        label: "io.github.shuyan-5200.SnapRecorder.camera",
+        label: "io.github.crinfok1030.BearRecorder.camera",
         qos: .userInitiated
     )
     private var videoOutput: AVCaptureVideoDataOutput?

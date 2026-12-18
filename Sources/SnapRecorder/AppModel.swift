@@ -551,7 +551,7 @@ final class AppModel: ObservableObject {
         )
         if hasSiblingWindows, !raisedExactly, requestAccessibilityPermission {
             awaitingAccessibilityWindowID = selectedWindow.id
-            windowSelectionNote = "请在已打开的“辅助功能”中允许 Snap Recorder；返回后会自动置顶所选窗口。"
+            windowSelectionNote = "请在已打开的“辅助功能”中允许 Bear Recorder；返回后会自动置顶所选窗口。"
         } else if bringsTargetForward, raisedExactly {
             awaitingAccessibilityWindowID = nil
             windowSelectionNote = nil

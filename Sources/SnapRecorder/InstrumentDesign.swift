@@ -352,11 +352,11 @@ struct Nameplate: View {
         let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
         HStack(spacing: 12) {
             Screw()
-            Text("SNAP RECORDER")
+            Text("Bear Recorder")
                 .font(Instrument.din(14))
                 .tracking(14 * 0.24)
                 .foregroundStyle(Instrument.graphite)
-                .accessibilityLabel("Snap Recorder")
+                .accessibilityLabel("Bear Recorder")
             Spacer(minLength: 8)
             Text("极简录制，高清保存")
                 .font(Instrument.text(10.5))

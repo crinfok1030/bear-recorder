@@ -14,7 +14,7 @@ struct SnapRecorderApplication {
                     print(report)
                     Darwin.exit(0)
                 } catch {
-                    fputs("Snap Recorder self-test failed: \(error.localizedDescription)\n", stderr)
+                    fputs("Bear Recorder self-test failed: \(error.localizedDescription)\n", stderr)
                     Darwin.exit(1)
                 }
             }
@@ -34,11 +34,11 @@ struct SnapRecorderApplication {
     /// they install an application menu explicitly.
     @MainActor
     private static func makeMainMenu(for application: NSApplication) -> NSMenu {
-        let mainMenu = NSMenu(title: "Snap Recorder")
+        let mainMenu = NSMenu(title: "Bear Recorder")
         let applicationItem = NSMenuItem()
-        let applicationMenu = NSMenu(title: "Snap Recorder")
+        let applicationMenu = NSMenu(title: "Bear Recorder")
         let quitItem = NSMenuItem(
-            title: "退出 Snap Recorder",
+            title: "退出 Bear Recorder",
             action: #selector(NSApplication.terminate(_:)),
             keyEquivalent: "q"
         )
@@ -157,7 +157,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if model.phase == .countdown {
             let alert = NSAlert()
             alert.messageText = "正在准备录制"
-            alert.informativeText = "请等录制控制条出现后，再结束或退出 Snap Recorder。"
+            alert.informativeText = "请等录制控制条出现后，再结束或退出 Bear Recorder。"
             alert.addButton(withTitle: "继续等待")
             runAlert(alert)
             return .terminateCancel
@@ -185,7 +185,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             alert.messageText = "录屏还没有保存完成"
             alert.informativeText = "临时录屏仍在本机。请先重试保存，避免之后找不到它。"
             alert.addButton(withTitle: "重试保存")
-            alert.addButton(withTitle: "继续留在 Snap Recorder")
+            alert.addButton(withTitle: "继续留在 Bear Recorder")
             if runAlert(alert) == .alertFirstButtonReturn {
                 model.retrySavingRecording()
             }
