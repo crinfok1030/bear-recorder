@@ -441,6 +441,10 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
         }
     }
 
+    var previewSources: (video: URL, voice: URL?)? {
+        pendingRecording.map { ($0.videoURL, $0.microphoneURL) }
+    }
+
     var hasPendingRecording: Bool { pendingRecording != nil }
 
     func pendingExportInfo() async throws -> RecordingExportInfo {
@@ -493,7 +497,8 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
         qualityPreset: RecordingQualityPreset,
         selection: RecordingExportSelection,
         name: String? = nil,
-        customMegabytes: Double? = nil
+        customMegabytes: Double? = nil,
+        trim: Range<Double>? = nil
     ) async throws -> RecordingResult {
         guard let pendingRecording, !isExporting else {
             throw CaptureError.couldNotFinishWriter("没有等待导出的录制内容，或导出正在进行。")
@@ -517,13 +522,32 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
 
         do {
             try Task.checkCancellation()
-            let info = try await pendingExportInfo()
+            let original = try await pendingExportInfo()
+            if let trim {
+                guard trim.lowerBound >= 0, trim.upperBound <= original.duration,
+                      trim.upperBound - trim.lowerBound >= 0.09999 else {
+                    throw CaptureError.couldNotFinishWriter("请保留至少 0.1 秒录制内容。")
+                }
+            }
+            let info = original.trimmed(to: trim)
             try selection.validate(available: info.availableTracks)
             try ensureExportDiskSpace(for: pendingRecording, selection: selection, duration: info.duration)
+            var source = pendingRecording
+            if let trim {
+                let video = try temporary("mp4")
+                try await RecordingExporter.trim(source: source.videoURL, to: video, range: trim, type: .mp4)
+                var voice: URL?
+                if selection.tracks.contains(.voice), let microphone = source.microphoneURL {
+                    let audio = try temporary("m4a")
+                    try await RecordingExporter.trim(source: microphone, to: audio, range: trim, type: .m4a)
+                    voice = audio
+                }
+                source = PendingRecording(videoURL: video, microphoneURL: voice, finalVideoURL: desiredURL)
+            }
             var stagedVideo: URL?
             if selection.includesVideo {
-                var videoSource = pendingRecording.videoURL
-                if info.hasSystemAudio && !selection.includesSystemInVideo {
+                var videoSource = source.videoURL
+                if trim == nil && info.hasSystemAudio && !selection.includesSystemInVideo {
                     let muted = try temporary("mp4")
                     try await RecordingExporter.copyVideoOnly(sourceURL: videoSource, outputURL: muted)
                     videoSource = muted
@@ -547,12 +571,12 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
                 for attempt in 0..<4 {
                     let currentPlan = try plan(scale: scale, resolutionScale: resolutionScale)
                     let video = try temporary("mp4")
-                    if currentPlan.preservesSource {
+                    if trim == nil && currentPlan.preservesSource {
                         try FileManager.default.copyItem(at: videoSource, to: video)
                     } else {
-                        try await RecordingExporter.compressVideo(sourceURL: videoSource, outputURL: video, plan: currentPlan)
+                        try await RecordingExporter.compressVideo(sourceURL: videoSource, outputURL: video, plan: currentPlan, includesAudio: selection.includesSystemInVideo)
                     }
-                    if qualityPreset == .maximum {
+                    if trim == nil && qualityPreset == .maximum {
                         let smaller = try ExportPlanning.fileBytes(video) < sourceBytes
                         var preservesDetail = false
                         if smaller {
@@ -571,7 +595,7 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
                         }
                     }
                     var result = video
-                    if selection.includesVoiceInVideo, let microphone = pendingRecording.microphoneURL {
+                    if selection.includesVoiceInVideo, let microphone = source.microphoneURL {
                         let mixed = try temporary("mp4")
                         try await RecordingExporter.combine(
                             videoURL: video, microphoneURL: microphone, outputURL: mixed,
@@ -606,7 +630,7 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
 
             let destinations = availableExportDestinations(startingAt: desiredURL, kinds: selection.files)
             var staged: [URL] = []
-            let timingVideo = stagedVideo ?? pendingRecording.videoURL
+            let timingVideo = stagedVideo ?? source.videoURL
             for kind in selection.files {
                 try Task.checkCancellation()
                 switch kind {
@@ -616,19 +640,19 @@ final class ScreenCaptureService: NSObject, @unchecked Sendable {
                 case .systemAudio:
                     let audio = try temporary("m4a")
                     try await RecordingExporter.alignAudio(
-                        sourceURL: pendingRecording.videoURL, matchingVideoURL: timingVideo,
+                        sourceURL: source.videoURL, matchingVideoURL: timingVideo,
                         outputURL: audio, channels: 2
                     )
                     staged.append(audio)
                 case .voice:
-                    guard let microphone = pendingRecording.microphoneURL else { throw CaptureError.noMicrophoneSamples }
+                    guard let microphone = source.microphoneURL else { throw CaptureError.noMicrophoneSamples }
                     let audio = try temporary("m4a")
                     try await RecordingExporter.alignVoice(microphoneURL: microphone, matchingVideoURL: timingVideo, outputURL: audio)
                     staged.append(audio)
                 case .mixedAudio:
-                    guard let microphone = pendingRecording.microphoneURL else { throw CaptureError.noMicrophoneSamples }
+                    guard let microphone = source.microphoneURL else { throw CaptureError.noMicrophoneSamples }
                     let audio = try temporary("m4a")
-                    try await RecordingExporter.combine(videoURL: pendingRecording.videoURL,
+                    try await RecordingExporter.combine(videoURL: source.videoURL,
                         microphoneURL: microphone, outputURL: audio, audioBitrate: 192_000,
                         includesSystemAudio: true, includesVideo: false)
                     staged.append(audio)

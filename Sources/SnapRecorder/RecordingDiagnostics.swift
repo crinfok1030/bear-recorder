@@ -388,6 +388,20 @@ enum RecordingDiagnostics {
             finalVideoURL: desiredVideoURL
         )
         let all: Set<RecordingTrack> = [.video, .systemAudio, .voice]
+        for arrangement in ExportArrangement.allCases {
+            for tracks in [all, all.subtracting([.video])] {
+                let clipped = try await service.exportPendingRecording(
+                    qualityPreset: .maximum, selection: .init(tracks: tracks, arrangement: arrangement),
+                    name: "trim-test", trim: 0.2..<0.7)
+                for url in clipped.urls {
+                    let duration = try await AVURLAsset(url: url).load(.duration).seconds
+                    guard abs(duration - 0.5) < 0.05 else {
+                        throw CaptureError.couldNotFinishWriter("裁剪时长异常：\(duration)")
+                    }
+                    try fileManager.removeItem(at: url)
+                }
+            }
+        }
         // Occupy one member of the three-file batch; every output must share its new suffix.
         let occupied = TimeFormatting.separateVideoOutputURL(matching: desiredVideoURL)
         try Data().write(to: occupied)

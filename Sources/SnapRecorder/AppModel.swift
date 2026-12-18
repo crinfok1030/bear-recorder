@@ -60,7 +60,10 @@ final class AppModel: ObservableObject {
 
     @Published var exportName = ""
     @Published var customSizeMegabytes = "20"
-    @Published var exportInfo: RecordingExportInfo?
+    @Published var trim: Range<Double>?
+    var previewSources: (video: URL, voice: URL?)? { captureService.previewSources }
+    var exportInfo: RecordingExportInfo? { originalInfo?.trimmed(to: trim) }
+    @Published var originalInfo: RecordingExportInfo?
     @Published var isCancellingExport = false
     private var exportTask: Task<Void, Never>?
     private var recordingStartTask: Task<Void, Never>?
@@ -796,7 +799,8 @@ final class AppModel: ObservableObject {
         lastRecordingResult = nil
         hasRetryableSave = false
         recoveryURLs = []
-        exportInfo = nil
+        trim = nil
+        originalInfo = nil
         selectedQualityPreset = .maximum
         selectedExportTracks = [.video]
         selectedExportArrangement = .merged
@@ -1088,9 +1092,9 @@ final class AppModel: ObservableObject {
             selectedExportTracks = [.video]
             selectedExportArrangement = .merged
             do {
-                exportInfo = try await captureService.pendingExportInfo()
+                originalInfo = try await captureService.pendingExportInfo()
                 selectedExportTracks = exportInfo?.availableTracks ?? [.video]
-                selectedExportArrangement = selectedExportTracks.contains(.voice) ? .separate : .merged
+                trim = nil
                 if let exportInfo,
                    let range = try? ExportPlanning.customSizeRecommendation(
                     sourceSize: exportInfo.size, duration: exportInfo.duration,
@@ -1119,7 +1123,7 @@ final class AppModel: ObservableObject {
                 qualityPreset: qualityPreset,
                 selection: selection,
                 name: name,
-                customMegabytes: customMegabytes
+                customMegabytes: customMegabytes, trim: trim
             )
             lastRecordingResult = RecordingResult(urls: lastOutputURLs + result.urls)
             recoveryURLs = []

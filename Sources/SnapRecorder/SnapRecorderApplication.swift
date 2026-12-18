@@ -25,13 +25,11 @@ struct SnapRecorderApplication {
         let previouslyActiveApplication = NSWorkspace.shared.frontmostApplication
         let delegate = AppDelegate(previouslyActiveApplication: previouslyActiveApplication)
         application.delegate = delegate
-        application.setActivationPolicy(.accessory)
+        application.setActivationPolicy(.regular)
         application.mainMenu = makeMainMenu(for: application)
         application.run()
     }
 
-    /// Accessory applications do not receive a reliable Command-Q route unless
-    /// they install an application menu explicitly.
     @MainActor
     private static func makeMainMenu(for application: NSApplication) -> NSMenu {
         let mainMenu = NSMenu(title: "Bear Recorder")
@@ -63,6 +61,12 @@ struct SnapRecorderApplication {
         }
         editItem.submenu = editMenu
         mainMenu.addItem(editItem)
+        let windowItem = NSMenuItem()
+        let windowMenu = NSMenu(title: "窗口")
+        windowMenu.addItem(withTitle: "最小化", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windowItem.submenu = windowMenu
+        mainMenu.addItem(windowItem)
+        application.windowsMenu = windowMenu
         return mainMenu
     }
 }

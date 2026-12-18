@@ -3,9 +3,17 @@ import CoreGraphics
 import Foundation
 
 struct RecordingExportInfo {
-    let duration: Double
+    func trimmed(to range: Range<Double>?) -> Self {
+        guard let range else { return self }
+        var info = self
+        info.duration = range.upperBound - range.lowerBound
+        info.sourceBytes = Int64(Double(sourceBytes) * (info.duration / duration))
+        return info
+    }
+
+    var duration: Double
     let size: CGSize
-    let sourceBytes: Int64
+    var sourceBytes: Int64
     let hasSystemAudio: Bool
     let sourceVideoBitrate: Double
     let sourceFrameRate: Double

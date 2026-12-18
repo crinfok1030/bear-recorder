@@ -261,8 +261,22 @@ enum RecordingExporter {
         guard let session = AVAssetExportSession(asset: composition, presetName: AVAssetExportPresetPassthrough) else {
             throw CaptureError.couldNotFinishWriter("无法单独导出视频。")
         }
+        try await runExport(session, to: outputURL, type: .mp4)
+    }
+
+    static func trim(source: URL, to output: URL, range: Range<Double>, type: AVFileType) async throws {
+        let asset = AVURLAsset(url: source)
+        guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetPassthrough) else {
+            throw CaptureError.couldNotFinishWriter("无法准备裁剪。")
+        }
+        session.timeRange = CMTimeRange(start: CMTime(seconds: range.lowerBound, preferredTimescale: 60000),
+                                        end: CMTime(seconds: range.upperBound, preferredTimescale: 60000))
+        try await runExport(session, to: output, type: type)
+    }
+
+    private static func runExport(_ session: AVAssetExportSession, to outputURL: URL, type: AVFileType) async throws {
         session.outputURL = outputURL
-        session.outputFileType = .mp4
+        session.outputFileType = type
         session.shouldOptimizeForNetworkUse = true
         try Task.checkCancellation()
         let cancellation = ExportCancellation(session)

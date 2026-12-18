@@ -19,15 +19,13 @@
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>2.0.2</string>
+    <string>2.1.0</string>
     <key>CFBundleVersion</key>
-    <string>28</string>
+    <string>29</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.video</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
-    <key>LSUIElement</key>
-    <true/>
     <key>NSDownloadsFolderUsageDescription</key>
     <string>Bear Recorder 会在你确认后把录屏保存到“下载”文件夹。</string>
     <key>NSMicrophoneUsageDescription</key>

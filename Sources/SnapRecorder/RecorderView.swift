@@ -6,6 +6,7 @@ import SwiftUI
 struct RecorderView: View {
     @ObservedObject var model: AppModel
     @State private var showsCameraOptions = false
+    @State private var showsTrim = false
     @State private var showsExportDrawer = false
     @State private var drawerSide: RecorderDrawerSide = .left
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -884,7 +885,18 @@ struct RecorderView: View {
             closeLabel: "关闭导出录制",
             dismiss: { model.closeExportDrawer() }
         ) {
-            EmptyView()
+            if model.isExportWorkspace, let info = model.originalInfo, info.duration > 0.1,
+               let sources = model.previewSources {
+                Button {
+                    showsTrim = true
+                } label: {
+                    Label(model.trim == nil ? "裁剪" : "已裁剪", systemImage: "scissors")
+                }
+                .sheet(isPresented: $showsTrim) {
+                    TrimSheet(video: sources.video, voice: sources.voice, tracks: model.selectedExportTracks,
+                              duration: info.duration, selection: $model.trim)
+                }
+            }
         } content: {
             if model.phase == .preparingExport || model.phase == .exporting {
                 exportingView

@@ -11,7 +11,7 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
     private var countdownNumber: Int?
     private var recordingPanel: NSPanel?
     private var statusItem: NSStatusItem?
-    private var statusMenu: NSMenu?
+    private var restoreSelection = false
     private var rememberedMainDisplayID: CGDirectDisplayID?
     private var screenParametersObserver: NSObjectProtocol?
     private var lastExternalApplication: NSRunningApplication?
@@ -130,22 +130,29 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
         restoreInteractiveMainWindowLevel()
         window.ignoresMouseEvents = false
         window.hidesOnDeactivate = false
-        // Accessory apps can lose the ordering race when another normal-level
-        // app (usually the selected capture target) is still active. LaunchServices
-        // can also restore that app after applicationDidFinishLaunching, so
-        // confirm the same one-time ordering action on the next run-loop turn.
+        if window.isMiniaturized { window.deminiaturize(nil) }
         bringMainWindowForward(window)
         Self.installTitlebarDragSurface(on: window)
         rememberMainScreen()
-        Task { @MainActor [weak self, weak window] in
-            // App activation is asynchronous. A short delayed confirmation
-            // avoids LaunchServices returning focus to the previously active
-            // external app after a cold launch or reopen request.
-            try? await Task.sleep(for: .milliseconds(150))
-            guard let self, let window, self.mainWindow === window,
-                  window.isVisible, self.model?.phase != .countdown else { return }
-            self.bringMainWindowForward(window)
+    }
+
+    func windowWillMiniaturize(_ notification: Notification) {
+        guard notification.object as? NSWindow === mainWindow else { return }
+        windowPresentationGeneration = UUID()
+        if model?.phase == .idle {
+            restoreSelection = regionOverlay.isVisible
+            regionOverlay.hide()
+            hideWindowSelection()
         }
+    }
+
+    func windowDidDeminiaturize(_ notification: Notification) {
+        guard notification.object as? NSWindow === mainWindow else { return }
+        if restoreSelection, model?.mode == .region, model?.phase == .idle {
+            regionOverlay.restoreAfterMinimizing()
+        }
+        restoreSelection = false
+        restoreInteractiveMainWindowLevel()
     }
 
     private func bringMainWindowForward(_ window: NSWindow) {
@@ -243,7 +250,7 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
     static func makeMainWindow() -> NSWindow {
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 560, height: 471),
-            styleMask: [.titled, .closable, .fullSizeContentView],
+            styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
@@ -527,18 +534,14 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
     }
 
     private func restoreInteractiveMainWindowLevel() {
-        guard let model else { return }
-        // The setup/export window must remain reachable while the user still
-        // has work to do. It is ordered out before countdown, so floating here
-        // never makes it part of the recording workflow.
-        mainWindow?.level = model.mode == .region ? .screenSaver : .floating
+        // Only the active area picker needs to sit above its floating overlay.
+        mainWindow?.level = regionOverlay.isVisible && model?.phase == .idle ? .screenSaver : .normal
     }
 
     func prepareForCountdown(targetProcessID: pid_t?) {
         hideWindowSelection()
         rememberMainScreen()
         mainWindow?.orderOut(nil)
-        statusItem?.isVisible = false
 
         let targetApplication = targetProcessID.flatMap(NSRunningApplication.init(processIdentifier:))
             ?? lastExternalApplication
@@ -705,10 +708,11 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
     private func createStatusItemIfNeeded() {
         guard statusItem == nil else { return }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(
-            systemSymbolName: "record.circle",
-            accessibilityDescription: "Bear Recorder 录屏"
-        )
+        let icon = NSApp.applicationIconImage.copy() as? NSImage
+        icon?.size = NSSize(width: 20, height: 20)
+        item.button?.image = icon
+        item.button?.toolTip = "Bear Recorder"
+        item.button?.setAccessibilityLabel("Bear Recorder")
 
         let menu = NSMenu()
         let openItem = NSMenuItem(
@@ -726,23 +730,12 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
         )
         quitItem.target = self
         menu.addItem(quitItem)
-        statusMenu = menu
-        item.button?.target = self
-        item.button?.action = #selector(showStatusMenu)
-        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        item.menu = menu
         statusItem = item
     }
 
-    @objc private func showStatusMenu() {
-        guard let menu = statusMenu, let screen = presentationScreen else { return }
-        if let window = mainWindow, window.isVisible, let view = window.contentView {
-            menu.popUp(positioning: nil, at: NSPoint(x: view.bounds.maxX - 16, y: view.bounds.maxY - 16), in: view)
-        } else {
-            menu.popUp(positioning: nil, at: NSPoint(x: screen.visibleFrame.midX, y: screen.visibleFrame.maxY - 8), in: nil)
-        }
-    }
-
     @objc private func openSnapRecorder() {
+        guard model?.phase != .countdown else { return }
         showMainWindow()
     }
 

@@ -165,6 +165,12 @@ final class CaptureRegionOverlayController {
         overlayView?.setRecordingActive(active)
     }
 
+    func restoreAfterMinimizing() {
+        guard let panel, let overlayView else { return }
+        panel.orderFrontRegardless()
+        showGlow(around: panel.frame, relativeTo: panel, cornerStyle: overlayView.captureCornerStyle)
+    }
+
     func hide() {
         overlayView?.setRecordingActive(false)
         glowPanel?.orderOut(nil)
